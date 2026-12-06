@@ -36,14 +36,21 @@ make clean
 make "$1"
 make -j"$(nproc)"
 
-if [[ ! -s u-boot-rockchip.bin ]]; then
-    echo "ERROR: U-Boot build completed without producing u-boot-rockchip.bin" >&2
+artifact="$PWD/u-boot-rockchip.bin"
+if [[ ! -s "$artifact" ]]; then
+    echo "ERROR: U-Boot build completed without producing $artifact" >&2
     exit 1
 fi
 
-# systemd-nspawn runs this script in the arm64 rootfs, so this stages the
-# artifact at arm64/u-boot-rockchip.bin on the host.
-install -D -m 0644 u-boot-rockchip.bin /u-boot-rockchip.bin
+# systemd-nspawn runs this script in the arm64 rootfs. Copy the artifact to
+# the rootfs root, where build_kernel_env.sh collects it after the container exits.
+# Use cp directly rather than install -D; the destination directory is / and
+# already exists inside the container.
+cp -- "$artifact" /u-boot-rockchip.bin
+if [[ ! -s /u-boot-rockchip.bin ]]; then
+    echo "ERROR: Failed to stage U-Boot artifact at /u-boot-rockchip.bin" >&2
+    exit 1
+fi
 
 echo "U-Boot artifact staged at /u-boot-rockchip.bin"
 echo "dd if=u-boot-rockchip.bin of=/dev/sdX seek=1 bs=32k conv=fsync"
