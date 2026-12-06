@@ -51,9 +51,12 @@ systemd-nspawn -D "$aarch_root" --resolv-conf=replace-host --as-pid2 apt-get -y 
 systemd-nspawn -D "$aarch_root" --resolv-conf=replace-host --as-pid2 apt-get -y dist-upgrade
 systemd-nspawn -D "$aarch_root" --resolv-conf=replace-host --as-pid2 apt-get -y install \
     build-essential gcc-aarch64-linux-gnu bison debootstrap libssl-dev kmod cpio xz-utils fakeroot flex rsync \
-    device-tree-compiler zstd python3 python3-setuptools python3-pyelftools python3-libfdt python3 wget \
+    device-tree-compiler zstd python3 python3-setuptools python3-pyelftools python3-libfdt wget \
     python-is-python3 fdisk bc debhelper swig libfdt-dev libpython3-dev libelf-dev libgnutls28-dev libdw-dev \
-    ncurses-dev
+    git ncurses-dev
+
+# Verify tools required by das-u-boot.sh before entering the chroot build.
+systemd-nspawn -D "$aarch_root" --resolv-conf=replace-host --as-pid2 git --version
 
 # Build U-Boot in the chroot. setuptools is installed above because pylibfdt's
 # build step imports it (without it U-Boot fails with ModuleNotFoundError).
